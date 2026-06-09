@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8">
+    <title>사진게시판</title>
+
+    <link rel="stylesheet" th:href="@{/css/common.css}">
+    <link rel="stylesheet" th:href="@{/css/Board.css}">
+</head>
+
+<body>
+
+    <!-- header -->
+    <div th:replace="layout/header :: headerFragment"></div>
+
+    <div class="container">
+        <div class="top-area">
+            <h2>사진게시판</h2>
+            <button class="write-btn" onclick="location.href='/boards/write'">글쓰기</button>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>번호</th>
+                    <th>제목</th>
+                    <th>작성자</th>
+                    <th>작성일</th>
+                    <th>관리</th>
+                </tr>
+            </thead>
+
+            <tbody>                    
+                <tr th:each="board : ${boards}"> 
+                    <td th:text="${photoBoard.id}"></td>
+                    <td>
+                        <a th:href="@{/boards/{id}(id=${photoBoard.id})}" th:text="${photoBoard.title}">
+                    </td>
+                    <td th:text="${photoBoard.name}"></td>
+                    <td th:text="${photoBoard.createdAt}"></td>
+                    <td>
+                        <button class="action-btn edit-btn"
+                        th:onclick="|location.href='/boards/edit/${photoBoard.id}'|">수정</button>
+                        <button class="action-btn delete-btn"
+                        th:onclick="|deleteBoard(${photoBoard.id})|">삭제</button>
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="paging">
+            <a th:if="${pageVO.prev}" th:href="@{boards(page=${pageVO.startPage-1})}">이전</a>
+            <th:block 
+               th:each="num : ${#numbers.sequence(pageVO.startPage, pageVO.endPage)}">
+               <a th:href="@{boards(page=${num})}"
+                  th:text="${num}"
+                  th:classappend="${pageVO.page == num} ? 'active'"></a>
+            </th:block>
+            <a th:if="${pageVO.next}"
+               th:href="@{boards(page=${pageVO.endPage+1})}">다음</a>
+
+        </div>
+
+    </div>
+
+    <div th:replace="layout/footer :: footerFragment"></div>
+
+    <script>
+
+        function deleteBoard(id) {
+            const result = confirm("삭제하시겠습니까?");
+            if (result) {
+                location.href = "/boards/delete/" + id;
+            }
+        }
+
+    </script>
+
+</body>
+
+</html>
